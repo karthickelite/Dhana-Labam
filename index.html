@@ -1,0 +1,886 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Dhana Labam</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:'Poppins',sans-serif;
+}
+
+body{
+background:radial-gradient(circle at top,#0f172a,#020617,#000);
+color:white;
+min-height:100vh;
+padding:20px;
+}
+
+.container{
+max-width:1200px;
+margin:auto;
+}
+
+h1{
+text-align:center;
+font-size:34px;
+margin-bottom:20px;
+}
+
+.dashboard{
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(200px,1fr));
+gap:15px;
+margin-bottom:20px;
+}
+
+.card{
+background:rgba(255,255,255,0.06);
+border:1px solid rgba(255,255,255,0.1);
+padding:18px;
+border-radius:16px;
+text-align:center;
+}
+
+.num{
+font-size:28px;
+color:#38bdf8;
+}
+
+.credit{
+color:#22c55e;
+}
+
+.debit{
+color:#ef4444;
+}
+
+.saving{
+color:#a855f7;
+}
+
+.main{
+display:grid;
+grid-template-columns:350px 1fr;
+gap:20px;
+}
+
+@media(max-width:900px){
+
+.main{
+grid-template-columns:1fr;
+}
+
+}
+
+input,select{
+width:100%;
+padding:12px;
+margin-top:10px;
+border:none;
+border-radius:12px;
+background:#111827;
+color:white;
+}
+
+button{
+width:100%;
+padding:12px;
+margin-top:10px;
+border:none;
+border-radius:12px;
+font-weight:600;
+cursor:pointer;
+color:white;
+}
+
+.add{
+background:#22c55e;
+}
+
+.exp{
+background:#ef4444;
+}
+
+.settingsBtn{
+background:#38bdf8;
+}
+
+.pdf{
+background:#8b5cf6;
+}
+
+.excel{
+background:#16a34a;
+}
+
+.item{
+background:rgba(255,255,255,0.05);
+padding:12px;
+margin-top:10px;
+border-radius:12px;
+font-size:14px;
+border-left:4px solid #38bdf8;
+white-space:nowrap;
+overflow-x:auto;
+}
+
+#loginBox{
+position:fixed;
+inset:0;
+display:flex;
+justify-content:center;
+align-items:center;
+background:black;
+z-index:9999;
+}
+
+.loginCard{
+background:#0f172a;
+padding:25px;
+border-radius:16px;
+width:320px;
+}
+
+.modal{
+display:none;
+position:fixed;
+inset:0;
+background:rgba(0,0,0,0.7);
+justify-content:center;
+align-items:center;
+}
+
+.modal-content{
+background:#0f172a;
+padding:20px;
+border-radius:16px;
+width:320px;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<!-- LOGIN -->
+
+<div id="loginBox">
+
+<div class="loginCard">
+
+<h2>🔐 Login</h2>
+
+<input id="user" type="email" placeholder="Email">
+
+<input id="pass" type="password" placeholder="Password">
+
+<button onclick="login()" class="add">
+Login
+</button>
+
+<p id="err" style="color:red;margin-top:10px;"></p>
+
+</div>
+
+</div>
+
+<!-- APP -->
+
+<div id="app" style="display:none;">
+
+<div class="container">
+
+<h1>💰 Dhana Labam Wallet</h1>
+
+<div class="dashboard">
+
+<div class="card">
+Balance
+<h2 class="num" id="bal">0</h2>
+</div>
+
+<div class="card">
+Credit
+<h2 class="num credit" id="cr">0</h2>
+</div>
+
+<div class="card">
+Debit
+<h2 class="num debit" id="db">0</h2>
+</div>
+
+<div class="card">
+Saving
+<h2 class="num saving" id="sv">0</h2>
+</div>
+
+</div>
+
+<div class="main">
+
+<div>
+
+<input id="amt" type="number" placeholder="Amount">
+
+<input id="remark" placeholder="Remark">
+
+<select id="cat">
+
+<option value="Food">Food</option>
+<option value="Travel">Travel</option>
+<option value="Salary">Salary</option>
+<option value="Shopping">Shopping</option>
+<option value="Bills">Bills</option>
+<option value="__add__">➕ Add Category</option>
+
+</select>
+
+<button class="add" onclick="addMoney()">
+Add Money
+</button>
+
+<button class="exp" onclick="expenseMoney()">
+Expense
+</button>
+
+<button class="settingsBtn" onclick="openSettings()">
+⚙ Settings
+</button>
+
+</div>
+
+<div>
+
+<h3>Transaction History</h3>
+
+<input
+type="text"
+id="searchBox"
+placeholder="Search transaction..."
+onkeyup="searchTransaction()"
+>
+
+<div id="list"></div>
+
+</div>
+
+</div>
+
+</div>
+
+</div>
+
+<!-- SETTINGS -->
+
+<div class="modal" id="modal">
+
+<div class="modal-content">
+
+<h3>Settings</h3>
+
+<button class="pdf" onclick="generatePDF()">
+Download PDF
+</button>
+
+<button class="excel" onclick="downloadExcel()">
+Download Excel
+</button>
+
+<button onclick="resetTransactions()" class="exp">
+🗑 Reset Transactions
+</button>
+
+<button onclick="logout()" class="exp">
+Logout
+</button>
+
+<button onclick="closeSettings()" class="settingsBtn">
+Close
+</button>
+
+</div>
+
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+<script type="module">
+
+import { initializeApp }
+from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+
+import {
+getAuth,
+signInWithEmailAndPassword,
+signOut,
+onAuthStateChanged
+}
+from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+import {
+getFirestore,
+collection,
+addDoc,
+getDocs,
+query,
+where,
+deleteDoc,
+doc
+}
+from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyArj-v6nYClbQWIPZdrujlz27o6LEViklk",
+  authDomain: "dhanalabam-53096.firebaseapp.com",
+  databaseURL: "https://dhanalabam-53096-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "dhanalabam-53096",
+  storageBucket: "dhanalabam-53096.firebasestorage.app",
+  messagingSenderId: "721926487047",
+  appId: "1:721926487047:web:bb5408d178b4043b337ea2",
+  measurementId: "G-VNQ15KB0RZ"
+};
+
+const app = initializeApp(firebaseConfig);
+
+const auth = getAuth(app);
+
+const db = getFirestore(app);
+
+const catSelect =
+document.getElementById("cat");
+
+catSelect.addEventListener("change", ()=>{
+
+if(catSelect.value === "__add__"){
+
+let newCategory =
+prompt("Enter New Category");
+
+if(newCategory){
+
+newCategory =
+newCategory.trim();
+
+let option =
+document.createElement("option");
+
+option.value = newCategory;
+
+option.textContent = newCategory;
+
+catSelect.insertBefore(
+option,
+catSelect.lastElementChild
+);
+
+catSelect.value = newCategory;
+
+}
+
+}
+
+});
+
+window.login = async function(){
+
+let email =
+document.getElementById("user").value;
+
+let password =
+document.getElementById("pass").value;
+
+try{
+
+await signInWithEmailAndPassword(
+auth,
+email,
+password
+);
+
+}catch(err){
+
+document.getElementById("err")
+.innerText = err.message;
+
+}
+
+};
+
+onAuthStateChanged(auth,(user)=>{
+
+if(user){
+
+document.getElementById("loginBox")
+.style.display = "none";
+
+document.getElementById("app")
+.style.display = "block";
+
+loadTransactions();
+
+}else{
+
+document.getElementById("loginBox")
+.style.display = "flex";
+
+document.getElementById("app")
+.style.display = "none";
+
+}
+
+});
+
+async function addTransaction(type){
+
+let amount =
++document.getElementById("amt").value;
+
+let category =
+document.getElementById("cat").value;
+
+let remark =
+document.getElementById("remark").value;
+
+if(amount <= 0){
+
+alert("Invalid Amount");
+
+return;
+
+}
+
+await addDoc(
+collection(db,"transactions"),
+{
+
+uid: auth.currentUser.uid,
+
+type,
+
+amount,
+
+category,
+
+remark,
+
+date: new Date().toLocaleString()
+
+}
+
+);
+
+document.getElementById("amt").value = "";
+document.getElementById("remark").value = "";
+
+loadTransactions();
+
+}
+
+window.addMoney = async function(){
+
+await addTransaction("Credit");
+
+};
+
+window.expenseMoney = async function(){
+
+await addTransaction("Debit");
+
+};
+
+async function loadTransactions(){
+
+const uid =
+auth.currentUser.uid;
+
+const q = query(
+collection(db,"transactions"),
+where("uid","==",uid)
+);
+
+const querySnapshot =
+await getDocs(q);
+
+let bal = 0;
+let cr = 0;
+let dbb = 0;
+
+const list =
+document.getElementById("list");
+
+list.innerHTML = "";
+
+querySnapshot.forEach((docu)=>{
+
+const d = docu.data();
+
+if(d.type === "Credit"){
+
+bal += d.amount;
+cr += d.amount;
+
+}else{
+
+bal -= d.amount;
+dbb += d.amount;
+
+}
+
+let div =
+document.createElement("div");
+
+div.className = "item";
+
+div.innerHTML = `
+
+<span class="t-type">${d.type}</span> |
+
+<span class="t-category">${d.category}</span> |
+
+<span class="t-remark">${d.remark || "No Remark"}</span> |
+
+₹<span class="t-amount">${d.amount}</span> |
+
+<span class="t-date">${d.date || "-"}</span>
+
+`;
+
+list.prepend(div);
+
+});
+
+document.getElementById("bal")
+.innerText = bal;
+
+document.getElementById("cr")
+.innerText = cr;
+
+document.getElementById("db")
+.innerText = dbb;
+
+document.getElementById("sv")
+.innerText = cr - dbb;
+
+}
+
+window.searchTransaction = function(){
+
+let input =
+document.getElementById("searchBox")
+.value.toLowerCase();
+
+let items =
+document.querySelectorAll(".item");
+
+items.forEach((item)=>{
+
+if(
+item.innerText.toLowerCase()
+.includes(input)
+){
+
+item.style.display = "block";
+
+}else{
+
+item.style.display = "none";
+
+}
+
+});
+
+};
+
+window.openSettings = function(){
+
+document.getElementById("modal")
+.style.display = "flex";
+
+};
+
+window.closeSettings = function(){
+
+document.getElementById("modal")
+.style.display = "none";
+
+};
+
+window.logout = async function(){
+
+await signOut(auth);
+
+location.reload();
+
+};
+
+window.resetTransactions = async function(){
+
+let confirmReset =
+confirm("Delete all transactions?");
+
+if(!confirmReset) return;
+
+const uid =
+auth.currentUser.uid;
+
+const q = query(
+collection(db,"transactions"),
+where("uid","==",uid)
+);
+
+const querySnapshot =
+await getDocs(q);
+
+for(const docSnap of querySnapshot.docs){
+
+await deleteDoc(
+doc(db,
+"transactions",
+docSnap.id)
+);
+
+}
+
+alert("Transactions Deleted");
+
+loadTransactions();
+
+};
+
+window.generatePDF = function(){
+
+const { jsPDF } =
+window.jspdf;
+
+let doc =
+new jsPDF("landscape");
+
+let bal =
+document.getElementById("bal")
+.innerText;
+
+let cr =
+document.getElementById("cr")
+.innerText;
+
+let db =
+document.getElementById("db")
+.innerText;
+
+let now =
+new Date();
+
+doc.setFont("helvetica","bold");
+
+doc.setFontSize(18);
+
+doc.text(
+"DHANALABAM WALLET REPORT",
+10,
+15
+);
+
+doc.setFont("helvetica","normal");
+
+doc.setFontSize(10);
+
+doc.text(
+"Generated : " +
+now.toLocaleString(),
+10,
+24
+);
+
+doc.text(
+"Balance : Rs " + bal +
+"   Credit : Rs " + cr +
+"   Debit : Rs " + db,
+10,
+32
+);
+
+doc.line(10,36,285,36);
+
+doc.setFont("helvetica","bold");
+
+doc.text("No",10,46);
+doc.text("Type",25,46);
+doc.text("Category",55,46);
+doc.text("Remark",95,46);
+doc.text("Amount",180,46);
+doc.text("Date & Time",220,46);
+
+doc.line(10,49,285,49);
+
+doc.setFont("helvetica","normal");
+
+let y = 58;
+
+document.querySelectorAll(".item")
+.forEach((i,index)=>{
+
+let type =
+i.querySelector(".t-type")
+?.innerText || "";
+
+let category =
+i.querySelector(".t-category")
+?.innerText || "";
+
+let remark =
+i.querySelector(".t-remark")
+?.innerText || "";
+
+let amount =
+i.querySelector(".t-amount")
+?.innerText || "";
+
+let date =
+i.querySelector(".t-date")
+?.innerText || "";
+
+doc.text(
+String(index+1),
+10,
+y
+);
+
+doc.text(
+type.substring(0,15),
+25,
+y
+);
+
+doc.text(
+category.substring(0,15),
+55,
+y
+);
+
+doc.text(
+remark.substring(0,35),
+95,
+y
+);
+
+doc.text(
+"Rs " + amount,
+180,
+y
+);
+
+doc.text(
+date.substring(0,28),
+220,
+y
+);
+
+y += 10;
+
+if(y > 180){
+
+doc.addPage();
+
+y = 20;
+
+doc.setFont("helvetica","bold");
+
+doc.text("No",10,20);
+doc.text("Type",25,20);
+doc.text("Category",55,20);
+doc.text("Remark",95,20);
+doc.text("Amount",180,20);
+doc.text("Date & Time",220,20);
+
+doc.line(10,23,285,23);
+
+doc.setFont("helvetica","normal");
+
+y = 32;
+
+}
+
+});
+
+doc.save(
+"Dhanalabam_Report.pdf"
+);
+
+};
+
+window.downloadExcel = function(){
+
+let csv =
+"Type,Category,Remark,Amount,Date Time\n";
+
+document.querySelectorAll(".item")
+.forEach((i)=>{
+
+let type =
+i.querySelector(".t-type")
+?.innerText || "";
+
+let category =
+i.querySelector(".t-category")
+?.innerText || "";
+
+let remark =
+i.querySelector(".t-remark")
+?.innerText || "";
+
+let amount =
+i.querySelector(".t-amount")
+?.innerText || "";
+
+let date =
+i.querySelector(".t-date")
+?.innerText || "";
+
+csv +=
+`"${type}","${category}","${remark}","${amount}","${date}"\n`;
+
+});
+
+let blob =
+new Blob(
+[csv],
+{
+type:"text/csv;charset=utf-8;"
+}
+);
+
+let url =
+URL.createObjectURL(blob);
+
+let a =
+document.createElement("a");
+
+a.href = url;
+
+a.download =
+"Dhanalabam_Report.csv";
+
+document.body.appendChild(a);
+
+a.click();
+
+document.body.removeChild(a);
+
+};
+
+</script>
+
+</body>
+</html>
